@@ -12,6 +12,7 @@ from .geometry import Hull
 from .rules import passes, total_violation
 
 RESULTS = ["drag_N", "margin"]
+FAILED = "failed"
 COLUMNS = ["id", *cfg.PARAM_NAMES, "volume_l", "tube_mm", *RESULTS]
 
 
@@ -53,12 +54,24 @@ class Study:
         row["drag_N"], row["margin"] = f"{drag:.6f}", f"{margin:.6f}"
         self.save()
 
+    def record_failure(self, row):
+        row["drag_N"] = row["margin"] = FAILED
+        self.save()
+
+    def failures(self):
+        return [r for r in self.rows if r["drag_N"] == FAILED]
+
+    def solved(self):
+        """Rows with usable results."""
+        return [r for r in self.rows if r["drag_N"] not in ("", FAILED)]
+
     def pending(self):
         return [r for r in self.rows if not (r["drag_N"] and r["margin"])]
 
     def data(self):
-        points = np.array([cfg.to_unit([float(r[k]) for k in cfg.PARAM_NAMES]) for r in self.rows])
-        drag, margin = (np.array([float(r[k]) for r in self.rows]) for k in RESULTS)
+        rows = self.solved()
+        points = np.array([cfg.to_unit([float(r[k]) for k in cfg.PARAM_NAMES]) for r in rows])
+        drag, margin = (np.array([float(r[k]) for r in rows]) for k in RESULTS)
         return points, drag, margin
 
     def next(self, seed=0) -> tuple[dict, Proposal]:
@@ -73,11 +86,13 @@ class Study:
 
     def best(self):
         _, drag, margin = self.data()
-        return self.rows[best_index(drag, margin)]
+        return self.solved()[best_index(drag, margin)]
 
     def finished(self, samples, extra=10, tolerance=0.01):
         _, drag, margin = self.data()
-        return should_stop(drag, margin, samples + 1, extra, tolerance)
+        # NOTE: The start hull counts as a sample. Failed hulls do not count at all.
+        first = sum(r["drag_N"] != FAILED for r in self.rows[: samples + 1])
+        return should_stop(drag, margin, first, extra, tolerance)
 
     def _violation(self, point):
         return total_violation(Hull(cfg.to_real(point)), self.min_volume)

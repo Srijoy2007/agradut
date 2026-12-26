@@ -19,7 +19,7 @@ fit a Kriging model, and let a genetic algorithm pick the next one.
 | Part | State |
 |---|---|
 | Hull from six numbers, STL and STEP export | Working |
-| Geometry rules: tube, volume, outline | Working, with placeholder part sizes |
+| Geometry rules: tube, volume, outline | Working, with assumed part sizes |
 | Kriging and GA search | Working, tested on quick estimates |
 | OpenFOAM runs in Docker | Working |
 | NACA 0012 validation | Mesh error 1.4%, drag reads about 30% high, see [`docs/cfd.md`](docs/cfd.md) |
@@ -158,8 +158,8 @@ tests/
 
 ## Before the real search
 
-1. Measure the electronics tube and set `TUBE_DIAMETER`, `TUBE_LENGTH` and `MIN_VOLUME` in
-   `config.py`. The start hull has 3 mm of spare tube length.
+1. The search uses assumed part sizes: a 63 mm × 20 cm tube, 5 mm clearance and 4 L. When the
+   real parts are measured, update `config.py` and rerun it.
 2. Measure the centre of gravity. Pitch stability depends on it.
 3. Run the start hull on the finer mesh, to check the mesh error on the hull itself.
 

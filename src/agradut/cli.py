@@ -7,13 +7,17 @@ from . import config as cfg
 from . import foam, report
 from .estimate import evaluate
 from .geometry import Hull
-from .study import Study
+from .study import FAILED, Study
+
+MAX_FAILURES = 4
 
 
 def describe(row):
     params = " ".join(f"{k}={float(row[k]):.3f}" for k in cfg.PARAM_NAMES)
     text = f"{row['id']}  {params}  {row['volume_l']} L  tube {row['tube_mm']} mm"
-    return text + (f"  drag {float(row['drag_N']):.4f} N" if row["drag_N"] else "")
+    if row["drag_N"] in ("", FAILED):
+        return f"{text}  {row['drag_N']}".rstrip()
+    return f"{text}  drag {float(row['drag_N']):.4f} N"
 
 
 def run_estimates(study):
@@ -37,9 +41,19 @@ def simulate(study, args):
     for row in study.pending():
         hull = Hull([float(row[k]) for k in cfg.PARAM_NAMES])
         case = study.folder / "cfd" / row["id"]
-        drag, margin, swing = foam.simulate(
-            hull, case, iterations=args.iterations, cores=args.cores
-        )
+        try:
+            drag, margin, swing = foam.simulate(
+                hull, case, iterations=args.iterations, cores=args.cores
+            )
+        except RuntimeError as error:
+            # NOTE: One bad mesh should not end an overnight search. A broken setup should.
+            if not study.solved():
+                raise
+            study.record_failure(row)
+            print(f"WARN: {describe(row)}\n{error}", flush=True)
+            if len(study.failures()) >= MAX_FAILURES:
+                raise
+            continue
         if swing > 0.01:
             print(f"WARN: {row['id']} drag still moves by {swing:.1%}. Raise --iterations.")
         study.record(row, drag, margin)
