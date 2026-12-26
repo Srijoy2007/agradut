@@ -42,7 +42,24 @@ Same mesh settings as the hull. Reference values are read off Figure 6(b) of the
 | Paper, Fluent | about 0.0077 |
 | Measured, standard roughness | about 0.0092 |
 | **Ours, coarse mesh** (223,077 cells) | **0.0121** |
-| Ours, finer mesh (792,610 cells) | Still running |
+| **Ours, finer mesh** (792,610 cells) | **0.0119** |
+
+**The mesh is not the main cause of the gap.** Halving the cells changed drag by 1.4%.
+
+**Full turbulence explains part of it.** The ITTC 1957 line gives 0.0094 for flat-plate friction
+on both sides at this Reynolds number, before any pressure drag. Our friction part is 0.0092 on
+the finer mesh. The smooth measurements include laminar flow, which this model cannot produce.
+
+**Pressure drag is unexplained.** It is 0.0027 on the finer mesh, 22% of the total. It may be too
+high.
+
+At 4° on the coarse mesh the lift coefficient is 0.396. Thin-aerofoil theory gives 0.439.
+
+### What this means
+
+- Treat drag in newtons as an upper estimate until the transition model and tow test are done.
+- Differences between hulls below about 2% are not meaningful.
+- This mesh check was on the wing section. The hull still needs its own.
 
 ---
 

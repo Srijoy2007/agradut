@@ -22,7 +22,7 @@ fit a Kriging model, and let a genetic algorithm pick the next one.
 | Geometry rules: tube, volume, outline | Working, with placeholder part sizes |
 | Kriging and GA search | Working, tested on quick estimates |
 | OpenFOAM runs in Docker | Working |
-| NACA 0012 validation | Drag reads high, see [`docs/cfd.md`](docs/cfd.md) |
+| NACA 0012 validation | Mesh error 1.4%, drag reads about 30% high, see [`docs/cfd.md`](docs/cfd.md) |
 | 24-hull CFD search | Not started |
 | Mesh study, transition model, tow test | Not started |
 
@@ -161,7 +161,7 @@ tests/
 1. Measure the electronics tube and set `TUBE_DIAMETER`, `TUBE_LENGTH` and `MIN_VOLUME` in
    `config.py`. The start hull has 3 mm of spare tube length.
 2. Measure the centre of gravity. Pitch stability depends on it.
-3. Settle the drag error in [`docs/cfd.md`](docs/cfd.md).
+3. Run the start hull on the finer mesh, to check the mesh error on the hull itself.
 
 ---
 
