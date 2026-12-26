@@ -94,8 +94,8 @@ class Hull:
         _, width, chord, _, _, _ = self.strips()
         return 2 * width * chord.sum()
 
-    def tube_length(self):
-        """Longest centreline cylinder that fits, with radial clearance included."""
+    def tube_space(self):
+        """Start and end x of the longest centreline cylinder that fits, clearance included."""
         radius = cfg.TUBE_DIAMETER / 2 + cfg.TUBE_CLEARANCE
         x, z = np.meshgrid(np.linspace(0, self.length, 401), np.linspace(0, radius, 15))
         s = (x - self.leading_edge(z)) / self.chord(z)
@@ -104,7 +104,11 @@ class Hull:
         fits = (height >= np.sqrt(np.maximum(radius**2 - z**2, 0))).all(0)
         # NOTE: A NACA section has one thickness peak, so the fitting stations are contiguous.
         index = np.flatnonzero(fits)
-        return x[0, index[-1]] - x[0, index[0]] if len(index) else 0.0
+        return (x[0, index[0]], x[0, index[-1]]) if len(index) else (0.0, 0.0)
+
+    def tube_length(self):
+        start, end = self.tube_space()
+        return end - start
 
     def mesh(self, stations=121):
         """Closed surface as (vertices, triangles) with outward normals."""
