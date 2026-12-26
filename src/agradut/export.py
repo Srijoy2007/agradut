@@ -8,7 +8,12 @@ from .geometry import CHORD_STATIONS
 def write_stl(hull, path, scale=1.0):
     """Binary STL in metres. Use scale=1000 for slicers, which expect millimetres."""
     vertices, faces = hull.mesh()
-    t = vertices[faces] * scale
+    write_triangles(vertices * scale, faces, path)
+
+
+def write_triangles(vertices, faces, path):
+    """Binary STL of any triangle surface."""
+    t = vertices[faces]
     normals = np.cross(t[:, 1] - t[:, 0], t[:, 2] - t[:, 0])
     normals /= np.maximum(np.linalg.norm(normals, axis=1, keepdims=True), 1e-30)
     layout = [("normal", "<f4", 3), ("corners", "<f4", (3, 3)), ("attribute", "<u2")]

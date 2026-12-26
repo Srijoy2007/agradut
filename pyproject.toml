@@ -11,6 +11,7 @@ dependencies = ["numpy>=2.0", "scipy>=1.13", "matplotlib>=3.8"]
 
 [project.optional-dependencies]
 cad = ["cadquery>=2.5"]
+figures = ["pyvista>=0.44"]
 dev = ["pytest>=8", "pytest-xdist>=3.6", "ruff>=0.6"]
 
 [project.scripts]

@@ -1,0 +1,40 @@
+FoamFile
+{
+    version 2.0;
+    format ascii;
+    class dictionary;
+    object controlDict;
+}
+
+application simpleFoam;
+startFrom startTime;
+startTime 0;
+stopAt endTime;
+endTime @iterations@;
+deltaT 1;
+writeControl timeStep;
+writeInterval @iterations@;
+purgeWrite 1;
+writeFormat binary;
+runTimeModifiable false;
+
+functions
+{
+    forces
+    {
+        type forces;
+        libs (forces);
+        patches (hull);
+        rho rhoInf;
+        rhoInf @density@;
+        CofR (@centre@);
+        writeControl timeStep;
+        writeInterval 1;
+    }
+    yPlus
+    {
+        type yPlus;
+        libs (fieldFunctionObjects);
+        writeControl onEnd;
+    }
+}

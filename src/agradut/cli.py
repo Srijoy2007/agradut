@@ -4,6 +4,7 @@ import argparse
 import sys
 
 from . import config as cfg
+from . import foam, report
 from .estimate import evaluate
 from .geometry import Hull
 from .study import Study
@@ -32,6 +33,37 @@ def advance(study, args):
           f"fit error {proposal.fit_error:.0%} of the sample spread")
 
 
+def simulate(study, args):
+    for row in study.pending():
+        hull = Hull([float(row[k]) for k in cfg.PARAM_NAMES])
+        case = study.folder / "cfd" / row["id"]
+        drag, margin, swing = foam.simulate(
+            hull, case, iterations=args.iterations, cores=args.cores
+        )
+        if swing > 0.01:
+            print(f"WARN: {row['id']} drag still moves by {swing:.1%}. Raise --iterations.")
+        study.record(row, drag, margin)
+        print(describe(row), flush=True)
+
+
+def search(study, args):
+    simulate(study, args)
+    while not study.finished(args.samples, args.extra):
+        advance(study, args)
+        simulate(study, args)
+    print("best  ", describe(study.best()))
+
+
+def plot(study, args):
+    report.write_plots(study, args.samples)
+    print(f"Wrote three plots to {study.folder}")
+
+
+def compare(study, args):
+    for row in report.compare(study, iterations=args.iterations, cores=args.cores):
+        print(f"{row['body']:8s} {row['drag_N']} N at {row['volume_l']} L, {row['cells']} cells")
+
+
 def demo(study, args):
     print("WARN: quick estimates, not CFD. This only shows that the search works.")
     sample(study, args)
@@ -49,6 +81,10 @@ def main(argv=None):
     for name, action, text in (
         ("sample", sample, "write the start hull and the first samples"),
         ("next", advance, "fit the results and add the next hull"),
+        ("simulate", simulate, "run OpenFOAM on every hull without results"),
+        ("search", search, "simulate and add hulls until the search stops"),
+        ("plot", plot, "plot outlines, progress and sensitivity"),
+        ("compare", compare, "start, best and torpedo in OpenFOAM at equal volume"),
         ("demo", demo, "run the whole search on quick estimates"),
     ):
         command = commands.add_parser(name, help=text)
@@ -58,8 +94,10 @@ def main(argv=None):
         command.add_argument("--extra", type=int, default=10)
         command.add_argument("--min-volume", type=float, default=cfg.MIN_VOLUME * 1e3, help="litres")
         command.add_argument("--seed", type=int, default=0)
+        command.add_argument("--iterations", type=int, default=250)
+        command.add_argument("--cores", type=int, default=8)
     args = parser.parse_args(argv)
     try:
         args.action(Study(args.folder, args.min_volume / 1e3), args)
-    except (ValueError, OSError) as error:
+    except (ValueError, OSError, RuntimeError) as error:
         sys.exit(f"agradut: {error}")
