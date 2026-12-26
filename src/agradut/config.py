@@ -15,7 +15,8 @@ ROOT_POSITION = 0.40    # NOTE: DR, fraction of the centre length
 TAPER = 0.30            # NOTE: TR, tip chord / root chord
 ROOT_CHORD = 0.45       # NOTE: fraction of the centre length, replaces CR from the paper
 
-# TODO: Replace the tube size and minimum volume with measurements of the real parts.
+# WARN: Tube size and minimum volume are working assumptions, not measured parts.
+# TODO: Measure the real parts, update these values and rerun the search.
 TUBE_DIAMETER = 0.063
 TUBE_LENGTH = 0.20
 TUBE_CLEARANCE = 0.005
