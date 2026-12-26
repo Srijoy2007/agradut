@@ -11,10 +11,20 @@ dependencies = ["numpy>=2.0", "scipy>=1.13", "matplotlib>=3.8"]
 
 [project.optional-dependencies]
 cad = ["cadquery>=2.5"]
-dev = ["pytest>=8", "ruff>=0.6"]
+dev = ["pytest>=8", "pytest-xdist>=3.6", "ruff>=0.6"]
+
+[project.scripts]
+agradut = "agradut.cli:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
 
 [tool.ruff]
 line-length = 100
+
+[tool.pytest.ini_options]
+addopts = "-n auto"
+testpaths = ["tests"]
+
+[tool.setuptools.package-data]
+agradut = ["templates/*.foam", "templates/*.sh"]
